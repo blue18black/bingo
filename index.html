@@ -33,10 +33,10 @@ button{font:inherit;border:0;border-radius:16px;min-height:58px;padding:0 20px;c
 #draw{flex:1;max-width:420px;font-size:23px;background:#ffd23e;color:var(--ink);box-shadow:0 5px 0 #c98a00}#draw:active{transform:translateY(4px);box-shadow:0 1px 0 #c98a00}#draw:disabled{opacity:.55}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 @media(min-aspect-ratio:1/1){body{grid-template:minmax(0,1fr) auto/minmax(0,1.05fr) minmax(0,1fr)}#stage{grid-row:1/3}#panel{align-content:center;padding:14px 18px 0 0;gap:14px}#btns{padding:16px 18px 18px 0}#board{grid-template-columns:repeat(5,1fr);grid-auto-flow:column;grid-template-rows:auto repeat(15,1fr);height:min(calc(100dvh - 180px),900px)}#board i{height:auto;min-height:0;font-size:clamp(11px,2.5vh,24px)}}
-</style>
+#logo img{display:block;width:auto;height:clamp(64px,12vh,120px)}</style>
 </head>
 <body>
-<div id="stage"><h1 id="logo">ビンゴ抽選機</h1><div id="flat">?</div><div id="left">のこり<br><b id="rest">75</b></div><div id="hint" role="status"></div></div>
+<div id="stage"><h1 id="logo"><img src="images/logo.webp" width="1000" height="746" alt="ビンゴ抽選機"></h1><div id="flat">?</div><div id="left">のこり<br><b id="rest">75</b></div><div id="hint" role="status"></div></div>
 <div id="panel"><div id="hist" aria-label="出た番号。新しい順"></div><div id="board"></div></div>
 <div id="btns"><button id="draw">抽選する</button><button id="reset">リセット</button></div>
 <script>

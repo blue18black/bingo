@@ -2,297 +2,131 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ビンゴ抽選機</title>
+<meta name="description" content="75個の玉がガラガラ回って1つ出てくる、3Dのビンゴ抽選機。パーティーや集まりですぐ使えます。">
+<meta name="theme-color" content="#b3202c">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ビンゴ抽選機"><meta property="og:locale" content="ja_JP"><meta property="og:url" content="https://blue18black.github.io/bingo/">
+<meta property="og:title" content="ビンゴ抽選機"><meta property="og:description" content="75個の玉がガラガラ回って1つ転がり出てくる、3Dのビンゴ抽選機。パーティーや集まりですぐ使えます。">
+<meta property="og:image" content="https://blue18black.github.io/bingo/images/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/app/192.png"><link rel="apple-touch-icon" href="images/app/apple.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ビンゴ抽選機">
 <style>
-  :root {
-    --bg: #f8fafc;
-    --panel: #ffffff;
-    --accent: #f59e0b;
-    --accent-dark: #d97706;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    height: 100%;
-    margin: 0;
-    overflow: hidden;
-  }
-  body {
-    height: 100dvh;
-    background: linear-gradient(180deg, #fffbeb, #f8fafc 40%);
-    color: var(--text);
-    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Segoe UI", sans-serif;
-    display: flex;
-    flex-direction: column;
-    padding: 8px clamp(8px, 2vw, 20px);
-    gap: 6px;
-  }
-
-  h1 {
-    font-size: clamp(14px, 2.6vh, 20px);
-    margin: 2px 0;
-    text-align: center;
-    letter-spacing: 1px;
-    flex: 0 0 auto;
-  }
-
-  .top {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(12px, 3vw, 28px);
-    flex-wrap: wrap;
-  }
-
-  .display {
-    width: clamp(90px, 20vh, 160px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff7e6, var(--accent) 55%, var(--accent-dark) 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: clamp(32px, 9vh, 64px);
-    font-weight: 800;
-    color: #fff;
-    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.15), 0 10px 24px rgba(217, 119, 6, 0.25);
-    flex: 0 0 auto;
-  }
-  .display.pop { animation: pop 0.35s ease; }
-  @keyframes pop {
-    0% { transform: scale(0.7) rotate(-8deg); }
-    60% { transform: scale(1.08) rotate(4deg); }
-    100% { transform: scale(1) rotate(0deg); }
-  }
-
-  .info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .sub {
-    color: var(--muted);
-    font-size: clamp(11px, 1.8vh, 14px);
-    text-align: center;
-  }
-
-  .controls {
-    display: flex;
-    gap: 10px;
-  }
-
-  button {
-    font-size: clamp(13px, 2vh, 16px);
-    font-weight: 700;
-    padding: clamp(8px, 1.4vh, 12px) clamp(16px, 3vw, 24px);
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: transform 0.1s ease, opacity 0.2s ease;
-  }
-  button:active { transform: scale(0.96); }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-  #drawBtn {
-    background: var(--accent);
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
-  }
-  #resetBtn {
-    background: #fff;
-    color: var(--muted);
-    border: 1px solid var(--border);
-  }
-
-  .history {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .history-title {
-    font-size: clamp(10px, 1.6vh, 12px);
-    color: var(--muted);
-    white-space: nowrap;
-    flex: 0 0 auto;
-  }
-  .history-list {
-    flex: 1 1 auto;
-    height: clamp(38px, 6.5vh, 50px);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0 2px;
-    scrollbar-width: thin;
-  }
-  .chip {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 2px 9px;
-    border-radius: 8px;
-    flex: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.2;
-  }
-  .chip .order {
-    font-size: clamp(8px, 1.2vh, 10px);
-    color: var(--muted);
-    font-weight: 600;
-  }
-  .chip .num {
-    font-size: clamp(12px, 1.9vh, 15px);
-    font-weight: 800;
-  }
-  .chip:last-child {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .chip:last-child .order,
-  .chip:last-child .num {
-    color: #fff;
-  }
-
-  .board {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    grid-auto-rows: 1fr;
-    gap: clamp(2px, 0.6vh, 5px);
-  }
-  @media (max-width: 380px) {
-    .board { grid-template-columns: repeat(8, 1fr); }
-  }
-  @media (min-width: 900px) {
-    .board { grid-template-columns: repeat(15, 1fr); }
-  }
-
-  .cell {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--panel);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: clamp(9px, 1.8vh, 14px);
-    font-weight: 700;
-  }
-  .cell.done {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent-dark);
-  }
-  .cell.done.latest {
-    outline: 2px solid var(--accent-dark);
-    outline-offset: 1px;
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--b:#2f7de1;--i:#e23b3b;--n:#e8a200;--g:#2fa556;--o:#8a4fd0;--ink:#3a1216;--gap:clamp(2px,.45vmin,5px)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#b3202c;color:#fff;font:800 16px/1.4 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;user-select:none;-webkit-user-select:none}
+body{display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);height:100dvh;padding-bottom:env(safe-area-inset-bottom);background:radial-gradient(120% 70% at 50% 22%,#d8434a,#b3202c 60%,#8f1520)}
+#stage{position:relative;min-height:0;min-width:0}#stage canvas{position:absolute;inset:0;display:block}
+#logo{position:absolute;right:10px;top:max(8px,env(safe-area-inset-top));z-index:1;pointer-events:none;transition:opacity .3s}#logo img{display:block;width:auto;height:clamp(44px,8.4vh,84px)}#logo.off{opacity:0}#left{position:absolute;left:14px;top:max(10px,env(safe-area-inset-top));font-size:14px}#left b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+#hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #0006}
+#flat{position:absolute;inset:0;margin:auto;height:min(70%,60vw);aspect-ratio:1;border-radius:50%;display:none;place-items:center;font-size:min(26vh,24vw);background:#fff;color:var(--ink);border:.12em solid var(--c,#e8a200)}
+.flat #flat{display:grid}
+#panel{padding:0 10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+#hist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:42px;align-items:center}
+#hist span{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);border:4px solid var(--c);font-size:15px;font-variant-numeric:tabular-nums}
+#hist span:first-child{width:42px;height:42px;background:var(--c);color:#fff;border-color:#fff}
+#board{display:grid;grid-template-columns:1.15fr repeat(15,minmax(0,1fr));gap:var(--gap);background:#fff4df;color:#b99a86;border-radius:12px;padding:7px}
+#board i{font-style:normal;display:grid;place-items:center;height:clamp(24px,7.4vw,46px);border-radius:5px;font-size:clamp(11px,3.1vw,20px);font-variant-numeric:tabular-nums}
+#board .h{background:var(--c);color:#fff}#board .on{background:var(--c);color:#fff}#board .new{box-shadow:0 0 0 2px #fff4df,0 0 0 5px var(--ink)}
+#btns{display:flex;gap:10px;justify-content:center;padding:10px 12px 12px}
+button{font:inherit;border:0;border-radius:16px;min-height:58px;padding:0 20px;cursor:pointer;background:#8f1520;color:#fff;touch-action:manipulation}
+#draw{flex:1;max-width:420px;font-size:23px;background:#ffd23e;color:var(--ink);box-shadow:0 5px 0 #c98a00}#draw:active{transform:translateY(4px);box-shadow:0 1px 0 #c98a00}#draw:disabled{opacity:.55}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+@media(min-aspect-ratio:1/1){body{grid-template:minmax(0,1fr) auto/minmax(0,1.05fr) minmax(0,1fr)}#stage{grid-row:1/3}#panel{align-content:center;padding:14px 18px 0 0;gap:14px}#btns{padding:16px 18px 18px 0}#board{grid-template-columns:repeat(5,1fr);grid-auto-flow:column;grid-template-rows:auto repeat(15,1fr);height:min(calc(100dvh - 180px),900px)}#board i{height:auto;min-height:0;font-size:clamp(11px,2.5vh,24px)}}
 </style>
 </head>
 <body>
-  <h1>🎱 ビンゴ抽選機</h1>
-
-  <div class="top">
-    <div id="display" class="display">?</div>
-    <div class="info">
-      <div id="sub" class="sub">「抽選する」を押してスタート</div>
-      <div class="controls">
-        <button id="drawBtn">抽選する</button>
-        <button id="resetBtn">リセット</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="history">
-    <div class="history-title">履歴（<span id="count">0</span>/<span id="total">75</span>）</div>
-    <div id="historyList" class="history-list"></div>
-  </div>
-
-  <div id="board" class="board"></div>
-
+<div id="stage"><h1 id="logo"><img src="images/logo.webp" width="1100" height="538" alt="ビンゴ抽選機"></h1><div id="flat">?</div><div id="left">のこり<br><b id="rest">75</b></div><div id="hint" role="status"></div></div>
+<div id="panel"><div id="hist" aria-label="出た番号。新しい順"></div><div id="board"></div></div>
+<div id="btns"><button id="draw">抽選する</button><button id="reset">リセット</button></div>
 <script>
-  const MAX_NUMBER = 75;
-  let remaining = [];
-  let drawn = [];
+const $ = id => document.getElementById(id), MAX = 75, CS = getComputedStyle(document.documentElement), LET = ['b', 'i', 'n', 'g', 'o'], COL = LET.map(c => CS.getPropertyValue('--' + c).trim()), colOf = n => COL[Math.floor((n - 1) / 15)];
+let drawn = [], busy = false, stage = null; try { const s = JSON.parse(localStorage.getItem('bingo3d') || '[]'); if (Array.isArray(s) && s.every(n => Number.isInteger(n) && n > 0 && n <= MAX) && new Set(s).size === s.length) drawn = s; } catch (e) {} // 途中で閉じても、つづきから
+const save = () => { try { localStorage.setItem('bingo3d', JSON.stringify(drawn)); } catch (e) {} };
+/* 縦の画面は、文字の行が横に5本。横の画面は、紙のカードと同じ縦に5列。並び順(DOM)はどちらも同じ */
+$('board').innerHTML = LET.map((c, k) => `<i class="h" style="--c:${COL[k]}">${c.toUpperCase()}</i>` + Array.from({ length:15 }, (_, j) => `<i id="c${k * 15 + j + 1}" style="--c:${COL[k]}">${k * 15 + j + 1}</i>`).join('')).join('');
+function show() { const l = drawn[drawn.length - 1]; for (let n = 1; n <= MAX; n++) { const c = $('c' + n).classList; c.toggle('on', drawn.includes(n)); c.toggle('new', n === l); } $('hist').innerHTML = drawn.slice().reverse().map(n => `<span style="--c:${colOf(n)}">${n}</span>`).join(''); $('hist').scrollLeft = 0; $('rest').textContent = MAX - drawn.length; $('logo').classList.toggle('off', drawn.length > 0); $('draw').disabled = drawn.length === MAX; $('flat').textContent = l || '?'; if (l) $('flat').style.setProperty('--c', colOf(l)); $('hint').textContent = drawn.length === MAX ? 'ぜんぶ出ました' : drawn.length ? '' : '「抽選する」を押すと、玉が1つ出てきます'; }
+/* どの番号も同じ確率で出す */
+function pick() { const rest = []; for (let n = 1; n <= MAX; n++) if (!drawn.includes(n)) rest.push(n); const lim = Math.floor(2 ** 32 / rest.length) * rest.length, a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= lim); return rest[a[0] % rest.length]; }
+function draw() { if (busy) { if (stage) stage.hurry(); return; } if (drawn.length === MAX) return; calm(); const n = pick(); if (!stage) { drawn.push(n); save(); show(); return; } busy = true; $('hint').textContent = ''; drawn.push(n); save(); stage.draw(n, () => { busy = false; show(); }); } // 番号は先に記録するので、途中で閉じても抜けない
+let sure = 0; function calm() { clearTimeout(sure); sure = 0; $('reset').textContent = 'リセット'; }
+$('draw').onclick = draw; $('reset').onclick = () => { if (busy || !drawn.length) return; if (!sure) { $('reset').textContent = '本当に消す？'; sure = setTimeout(calm, 3000); return; } calm(); drawn = []; save(); show(); if (stage) stage.fill(); };
+addEventListener('keydown', e => { if ((e.code === 'Space' || e.code === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) draw(); } });
+/* 番号が出ている間は、再読み込みや閉じるときに「本当にいいですか」と聞く(文はブラウザが決める)。番号は保存してあるので、進んでも消えない */
+addEventListener('beforeunload', e => { if (drawn.length) { e.preventDefault(); e.returnValue = ''; } });
+show(); const flat = why => { if (stage) return; console.warn('平らな画面で使います', why); document.body.classList.add('flat'); }; const late = setTimeout(() => flat('時間切れ'), 9000);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" onerror="flat('読み込み失敗')">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+try {
+const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (dt, k) => 1 - Math.exp(-dt * k), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, box = $('stage'), LITE = matchMedia('(pointer:coarse)').matches;
+const R = new THREE.WebGLRenderer({ antialias:true, alpha:true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.NeutralToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; box.prepend(R.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 60); { const p = new THREE.PMREMGenerator(R); scene.environment = p.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .6; p.dispose(); }
+const sun = new THREE.DirectionalLight(0xfff2de, 2); sun.position.set(-4, 8, 6); sun.castShadow = true; sun.shadow.mapSize.setScalar(LITE ? 1024 : 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; Object.assign(sun.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:1, far:20 }); scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x9a3a3a, .6));
+const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color:c, roughness:.35 }, o)), gold = std(0xf2b632, { metalness:.75, roughness:.25 }), red = std(0xc4242f, { roughness:.4 }), add = (g, m, p = scene, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
 
-  const display = document.getElementById('display');
-  const sub = document.getElementById('sub');
-  const drawBtn = document.getElementById('drawBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const historyList = document.getElementById('historyList');
-  const board = document.getElementById('board');
-  const countEl = document.getElementById('count');
-  const totalEl = document.getElementById('total');
+/* ---------- 抽選機 ---------- */
+const RAD = 1.45, BR = .158, IN = RAD - .05, CY = 1.05, cage = new THREE.Group(); cage.position.y = CY; scene.add(cage);
+{ const wire = std(0xffd35a, { metalness:.8, roughness:.22 }); for (let i = 0; i < 12; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(RAD, .014, 8, 90), wire); t.rotation.set(0, i * PI / 12, 0); const g = new THREE.Group(); g.add(t); g.rotation.x = PI / 2; t.castShadow = true; cage.add(g); } for (const h of [-.85, -.45, 0, .45, .85]) { const t = add(new THREE.TorusGeometry(Math.sqrt(RAD * RAD - h * h), h ? .014 : .034, 8, 100), h ? wire : gold, cage, 0, 0, h); t.receiveShadow = false; }
+  for (const s of [1, -1]) add(new THREE.CylinderGeometry(.17, .17, .1, 32).rotateX(PI / 2), gold, cage, 0, 0, s * RAD); }
+const crank = new THREE.Group(); scene.add(crank); crank.position.set(0, CY, 0);
+{ for (const s of [1, -1]) { for (const e of [1, -1]) { const a = V(e * .95, -1.02, s * (RAD + .16)), b = V(0, CY, s * (RAD + .16)), l = a.distanceTo(b), o = add(new THREE.CylinderGeometry(.055, .065, l, 18), red); o.position.copy(a).lerp(b, .5); o.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); } add(new THREE.SphereGeometry(.13, 24, 16), gold, scene, 0, CY, s * (RAD + .16)); } add(new RoundedBoxGeometry(3.1, .2, 3.9, 4, .09), red, scene, 0, -1.1, 0);
+  const z = RAD + .3; add(new THREE.CylinderGeometry(.045, .045, .34, 16).rotateX(PI / 2), gold, crank, 0, 0, z - .06); const arm = add(new THREE.CylinderGeometry(.04, .04, .62, 16), gold, crank, 0, -.31, z + .1); arm.name = 'arm'; add(new THREE.CapsuleGeometry(.075, .2, 6, 18).rotateX(PI / 2), std(0x7a3a1c, { roughness:.5 }), crank, 0, -.62, z + .28); }
+/* 玉が転がるみち */
+const road = new THREE.CatmullRomCurve3([V(0, CY - RAD - .02, 0), V(.02, -.62, .1), V(.35, -.7, .62), V(.95, -.77, 1.0), V(1.2, -.83, 1.55), V(.85, -.9, 2.15), V(.1, -.94, 2.32)]);
+{ for (const s of [1, -1]) { const p = road.getPoints(60).slice(6).map((v, i, l) => { const t = l[Math.min(i + 1, l.length - 1)].clone().sub(l[Math.max(i - 1, 0)]).setY(0).normalize(); return v.clone().add(V(-t.z * s * .12, -.11, t.x * s * .12)); }); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 70, .022, 8), gold); } const d = add(new THREE.CylinderGeometry(.34, .28, .12, 40, 1, true), std(0xf2b632, { metalness:.75, roughness:.25, side:THREE.DoubleSide }), scene, -.02, -1.0, 2.32); d.castShadow = false; add(new THREE.CylinderGeometry(.29, .29, .03, 40), red, scene, -.02, -1.06, 2.32); }
+const floor = add(new THREE.PlaneGeometry(40, 40).rotateX(-PI / 2), new THREE.ShadowMaterial({ opacity:.28 }), scene, 0, -1.2); floor.castShadow = false;
 
-  totalEl.textContent = MAX_NUMBER;
-
-  function buildBoard() {
-    board.innerHTML = '';
-    for (let n = 1; n <= MAX_NUMBER; n++) {
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      cell.id = 'cell-' + n;
-      cell.textContent = n;
-      board.appendChild(cell);
-    }
-  }
-
-  function init() {
-    remaining = Array.from({ length: MAX_NUMBER }, (_, i) => i + 1);
-    drawn = [];
-    display.textContent = '?';
-    display.classList.remove('pop');
-    sub.textContent = '「抽選する」を押してスタート';
-    historyList.innerHTML = '';
-    countEl.textContent = '0';
-    drawBtn.disabled = false;
-    buildBoard();
-  }
-
-  function draw() {
-    if (remaining.length === 0) return;
-    const idx = Math.floor(Math.random() * remaining.length);
-    const number = remaining.splice(idx, 1)[0];
-    drawn.push(number);
-
-    display.textContent = number;
-    display.classList.remove('pop');
-    void display.offsetWidth;
-    display.classList.add('pop');
-
-    document.querySelectorAll('.cell.latest').forEach(c => c.classList.remove('latest'));
-    const cell = document.getElementById('cell-' + number);
-    cell.classList.add('done', 'latest');
-
-    const chip = document.createElement('div');
-    chip.className = 'chip';
-    chip.innerHTML = `<span class="order">${drawn.length}回目</span><span class="num">${number}</span>`;
-    historyList.appendChild(chip);
-    historyList.scrollLeft = historyList.scrollWidth;
-
-    countEl.textContent = drawn.length;
-    sub.textContent = `残り ${remaining.length} 個`;
-
-    if (remaining.length === 0) {
-      sub.textContent = 'すべての数字を抽選しました';
-      drawBtn.disabled = true;
-    }
-  }
-
-  drawBtn.addEventListener('click', draw);
-  resetBtn.addEventListener('click', init);
-
-  init();
+/* ---------- 玉。1枚の絵に75個ぶんの模様を並べ、玉ごとに使う場所をずらす ---------- */
+const AC = 10, AR = 8, CW = LITE ? 256 : 384, CH = CW / 2, sheet = document.createElement('canvas'); sheet.width = CW * AC; sheet.height = CH * AR; { const x = sheet.getContext('2d'); for (let n = 1; n <= MAX; n++) { const cx = (n - 1) % AC * CW, cy = Math.floor((n - 1) / AC) * CH; x.save(); x.beginPath(); x.rect(cx, cy, CW, CH); x.clip(); x.fillStyle = colOf(n); x.fillRect(cx, cy, CW, CH); for (const u of [.25, .75]) { x.fillStyle = '#fff'; x.beginPath(); x.arc(cx + u * CW, cy + CH / 2, CH * .3, 0, 7); x.fill(); x.fillStyle = '#2b1013'; x.font = `900 ${CH * .36}px "Arial Rounded MT Bold","M PLUS Rounded 1c","Hiragino Sans","Yu Gothic UI",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, cx + u * CW, cy + CH * .515); if (n === 6 || n === 9 || n === 66 || n === 68) { x.fillRect(cx + u * CW - CH * .1, cy + CH * .69, CH * .2, CH * .025); } } x.restore(); } }
+const tex = new THREE.CanvasTexture(sheet); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
+const ballM = new THREE.MeshPhysicalMaterial({ map:tex, roughness:.38, clearcoat:.35, clearcoatRoughness:.3 }); ballM.onBeforeCompile = s => { s.vertexShader = 'attribute float num;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv=vec2((mod(num,${AC}.)+clamp(uv.x,.004,.996))/${AC}.,1.-(floor(num/${AC}.)+1.-clamp(uv.y,.01,.99))/${AR}.);`); };
+const ballG = new THREE.SphereGeometry(BR, 28, 20), nums = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1); ballG.setAttribute('num', nums); const mesh = new THREE.InstancedMesh(ballG, ballM, MAX); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
+/* 手前の大きい玉。影を落とさないように別にする */
+const bigG = new THREE.SphereGeometry(BR, 64, 48), bigN = new THREE.InstancedBufferAttribute(new Float32Array(1), 1); bigG.setAttribute('num', bigN); const big = new THREE.InstancedMesh(bigG, ballM, 1); big.frustumCulled = false; big.visible = false; scene.add(big);
+let balls = [], spin = 0, turn = 0, act = null, hero = null, awake = 3, M = new THREE.Matrix4(), S1 = V(1, 1, 1), dq = new THREE.Quaternion(), ax = V(0, 0, 0);
+function fill() { if (hero) hero = null; balls = []; for (let n = 1; n <= MAX; n++) { if (drawn.includes(n) && !(act && act.n === n)) continue; const r = Math.random() * 1.1, a = Math.random() * PI * 2, b = Math.random() * PI; balls.push({ n, p:V(Math.sin(b) * Math.cos(a) * r, Math.cos(b) * r * .9, Math.sin(b) * Math.sin(a) * r), v:V(0, 0, 0), q:new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, 0)), w:V(0, 0, 0) }); } awake = 4; }
+/* 玉どうし、金網とのぶつかり。金網は z のまわりに回り、ふれた玉をこすって持ち上げる */
+const nrm = V(0, 0, 0), rel = V(0, 0, 0);
+function physics(dt) {
+  for (const b of balls) { b.v.y -= 9.8 * dt; b.v.multiplyScalar(1 - dt * .25); b.p.addScaledVector(b.v, dt); }
+  const N = balls.length, D = BR * 2, D2 = D * D; for (let i = 0; i < N; i++) { const a = balls[i]; for (let j = i + 1; j < N; j++) { const b = balls[j], x = b.p.x - a.p.x; if (x > D || x < -D) continue; const y = b.p.y - a.p.y; if (y > D || y < -D) continue; const z = b.p.z - a.p.z, q = x * x + y * y + z * z; if (q >= D2 || q < 1e-9) continue; const l = Math.sqrt(q), k = (D - l) * .42 / l; a.p.x -= x * k; a.p.y -= y * k; a.p.z -= z * k; b.p.x += x * k; b.p.y += y * k; b.p.z += z * k; const vn = ((b.v.x - a.v.x) * x + (b.v.y - a.v.y) * y + (b.v.z - a.v.z) * z) / l; if (vn < 0) { const m = vn * .72 / l; a.v.x += x * m; a.v.y += y * m; a.v.z += z * m; b.v.x -= x * m; b.v.y -= y * m; b.v.z -= z * m; } } }
+  const lim = IN - BR; for (const b of balls) { const l = b.p.length(); if (l > lim) { nrm.copy(b.p).divideScalar(l); b.p.copy(nrm).multiplyScalar(lim); const vn = b.v.dot(nrm); if (vn > 0) b.v.addScaledVector(nrm, -vn * 1.35); const sx = -spin * b.p.y, sy = spin * b.p.x, f = clamp(dt * (5 + Math.abs(spin) * 1.6), 0, 1); rel.set(sx - b.v.x, sy - b.v.y, -b.v.z).multiplyScalar(f); b.v.add(rel); ax.copy(nrm).cross(b.v).multiplyScalar(1 / BR); b.w.lerp(ax, .2); } b.w.multiplyScalar(1 - dt * .8); const s = b.w.length(); if (s > .05) b.q.premultiply(dq.setFromAxisAngle(ax.copy(b.w).divideScalar(s), s * dt)); }
+}
+/* ---------- 抽選の流れ: 回す → 1つ落ちる → みちを転がる → 手前に大きく ---------- */
+const face = new THREE.Quaternion(), hold = V(0, 0, 0), HS = () => box.clientWidth / box.clientHeight < 1 ? 3.9 : 4.3;
+function draw3(n, done) { if (hero) { hero.out = 0; } act = { n, done, t:0, ph:'spin', fast:1 }; awake = 9; }
+function flow(dt) {
+  let goal = 0; if (act) { const a = act; a.t += dt; awake = 3;
+    if (a.ph === 'spin') { goal = a.t < 1.7 ? 7.2 : 0; if (a.t > 2.15) { /* 出口に一番近い玉を、選ばれた番号の玉にする(回っている間に番号を入れかえる) */ let k = null, d = 1e9; for (const b of balls) { const q = b.p.distanceTo(V(0, -IN, 0)); if (q < d) { d = q; k = b; } } const t = balls.find(b => b.n === a.n); if (t && k !== t) { t.n = k.n; k.n = a.n; } a.b = k; a.from = k.p.clone().add(cage.position); balls.splice(balls.indexOf(k), 1); a.ph = 'drop'; a.t = 0; } }
+    else if (a.ph === 'drop') { const u = clamp(a.t / .24, 0, 1); a.b.p.lerpVectors(a.from, road.getPoint(0), u * u); if (u >= 1) { a.ph = 'roll'; a.t = 0; a.last = a.b.p.clone(); } }
+    else if (a.ph === 'roll') { const u = clamp(a.t / 1.15, 0, 1), s = u * u * .55 + u * .45; a.b.p.copy(road.getPointAt(s)); const d = a.b.p.clone().sub(a.last), l = d.length(); a.last.copy(a.b.p); if (l > 1e-5) a.b.q.premultiply(dq.setFromAxisAngle(ax.set(d.z, 0, -d.x).normalize(), l / BR)); if (u >= 1) { a.ph = 'show'; a.t = 0; a.p0 = a.b.p.clone(); a.q0 = a.b.q.clone(); } }
+    else if (a.ph === 'show') { if (a.t > .12) { hero = { b:a.b, t:0, p0:a.p0, q0:a.q0 }; act = null; a.done(); } } }
+  spin += (goal - spin) * damp(dt, goal ? 3.2 : 4.5); turn += spin * dt; cage.rotation.z = turn; crank.rotation.z = turn; if (Math.abs(spin) > .02) awake = Math.max(awake, 2.5); }
+const tmp = V(0, 0, 0), qq = new THREE.Quaternion(), old = [];
+function paint(dt) {
+  if (hero && act && hero.out !== undefined) { hero.out += dt; if (hero.out > .3) hero = null; } big.visible = !!hero; let i = 0; const put = (b, p, s = 1) => { nums.array[i] = b.n - 1; mesh.setMatrixAt(i++, M.compose(p, b.q, S1.setScalar(s))); };
+  for (const b of balls) put(b, tmp.copy(b.p).add(cage.position)); if (act && act.b) put(act.b, act.b.p);
+  if (hero) { hero.t += dt; const u = 1 - Math.pow(1 - clamp(hero.t / .6, 0, 1), 3), o = hero.out === undefined ? 1 : 1 - sm(0, .28, hero.out); face.copy(cam.quaternion).multiply(qq.setFromAxisAngle(V(0, 1, 0), 0)); hero.b.q.copy(hero.q0).slerp(face, u); bigN.array[0] = hero.b.n - 1; bigN.needsUpdate = big.instanceMatrix.needsUpdate = true; big.setMatrixAt(0, M.compose(tmp.copy(hero.p0).lerp(hold, u), hero.b.q, S1.setScalar(Math.max(.001, (1 + (HS() - 1) * u + Math.sin(clamp(hero.t / .6, 0, 1) * PI) * .35) * o)))); if (hero.t < .8) awake = Math.max(awake, .5); }
+  mesh.count = i; mesh.instanceMatrix.needsUpdate = true; nums.needsUpdate = true; R.render(scene, cam); }
+function size() { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; R.setSize(w, h); cam.aspect = w / h; const t = Math.tan(PI / 12), d = Math.max(2.35 / t, 2.0 / (t * cam.aspect)) + 1.6; cam.position.set(d * .3, .4 + d * .2, d * .93); cam.lookAt(0, .5, .35); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); hold.set(0, -.52, -d * .56).applyMatrix4(cam.matrixWorld); awake = Math.max(awake, 1); } new ResizeObserver(size).observe(box); size(); fill(); for (let i = 0; i < 260; i++) physics(1 / 120); // 最初から、下にたまった状態で始める
+if (drawn.length) { const n = drawn[drawn.length - 1]; hero = { b:{ n, q:new THREE.Quaternion() }, t:9, p0:hold.clone(), q0:cam.quaternion.clone() }; }
+function step(dt) { const k = act ? act.fast : 1; dt *= k; if (awake > 0) { awake -= dt; for (let l = dt; l > 1e-5; l -= 1 / 120) physics(Math.min(l, 1 / 120)); flow(dt); paint(dt); } }
+let last = performance.now(); R.setAnimationLoop(() => { const t = performance.now(), dt = Math.min(.04, (t - last) / 1000); last = t; if (!window.TEST) step(dt); }); R.domElement.addEventListener('webglcontextlost', () => { R.setAnimationLoop(null); R.domElement.remove(); const a = act; stage = null; if (a) { act = null; a.done(); } flat('描画が止まりました'); });
+clearTimeout(late); document.body.classList.remove('flat'); stage = { draw:draw3, fill, hurry() { if (act) act.fast = 3; } }; box.addEventListener('click', () => { if (busy) stage && stage.hurry(); }); window.B3 = { step, get balls() { return balls; }, get act() { return act; }, get hero() { return hero; }, R, cam, scene, THREE };
+} catch (e) { flat(e); }
+</script>
+<script>
+/* 全画面とダウンロード（画面には何も出さない）。スマホで、最初に画面を押したときと、始めるボタンを押したときに全画面にする。
+   LINE などのアプリの中で開いた画面では、表示が乱れることがあるので使わない。iPhone の Safari は対応していないことがある */
+if (!/\bLine\/|FBAN|FBAV|Instagram|Twitter|; wv\)/i.test(navigator.userAgent) && document.documentElement.requestFullscreen && matchMedia('(pointer:coarse)').matches) {
+  let first = true;
+  addEventListener('click', e => { if (document.fullscreenElement || matchMedia('(display-mode:fullscreen)').matches || !first && !e.target.closest?.('#draw')) return; first = false; document.documentElement.requestFullscreen({ navigationUI:'hide' }).catch(() => {}); }, true);
+}
+if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).catch(e => console.warn('ダウンロードの準備ができませんでした', e));
 </script>
 </body>
 </html>

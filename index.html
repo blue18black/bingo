@@ -17,7 +17,7 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#b3202c;color:#fff;font:800 16px/1.4 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;user-select:none;-webkit-user-select:none}
 body{display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);height:100dvh;padding-bottom:env(safe-area-inset-bottom);background:radial-gradient(120% 70% at 50% 22%,#d8434a,#b3202c 60%,#8f1520)}
 #stage{position:relative;min-height:0;min-width:0}#stage canvas{position:absolute;inset:0;display:block}
-#logo{position:absolute;right:10px;top:max(8px,env(safe-area-inset-top));z-index:1;pointer-events:none;transition:opacity .3s}#logo img{display:block;width:auto;height:clamp(44px,8.4vh,84px)}#logo.off{opacity:0}#left{position:absolute;left:14px;top:max(10px,env(safe-area-inset-top));font-size:14px}#left b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+#logo{position:absolute;right:10px;top:max(8px,env(safe-area-inset-top));z-index:1;pointer-events:none;transition:opacity .3s;font-size:clamp(17px,2.6vh,24px);font-weight:900;line-height:1.2;letter-spacing:.04em}#logo.off{opacity:0}#left{position:absolute;left:14px;top:max(10px,env(safe-area-inset-top));font-size:14px}#left b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
 #hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #0006}
 #flat{position:absolute;inset:0;margin:auto;height:min(70%,60vw);aspect-ratio:1;border-radius:50%;display:none;place-items:center;font-size:min(26vh,24vw);background:#fff;color:var(--ink);border:.12em solid var(--c,#e8a200)}
 .flat #flat{display:grid}
@@ -36,7 +36,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="stage"><h1 id="logo"><img src="images/logo.webp" width="1100" height="538" alt="ビンゴ抽選機"></h1><div id="flat">?</div><div id="left">のこり<br><b id="rest">75</b></div><div id="hint" role="status"></div></div>
+<div id="stage"><h1 id="logo">ビンゴ抽選機</h1><div id="flat">?</div><div id="left">のこり<br><b id="rest">75</b></div><div id="hint" role="status"></div></div>
 <div id="panel"><div id="hist" aria-label="出た番号。新しい順"></div><div id="board"></div></div>
 <div id="btns"><button id="draw">抽選する</button><button id="reset">リセット</button></div>
 <script>
